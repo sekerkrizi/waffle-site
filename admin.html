@@ -8,7 +8,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #333; }
-        .container { max-width: 900px; margin: 0 auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .container { max-width: 960px; margin: 0 auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
         h1 { color: #d63384; text-align: center; }
         h2 { margin: 28px 0 6px; font-size: 19px; }
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; }
@@ -17,6 +17,8 @@
         .card p { margin: 0; font-size: 20px; font-weight: bold; color: #d63384; }
         .card.gun { background: #f0fbf3; border-color: #c6ebd0; }
         .card.gun p { color: #1f8a3b; }
+        .card.bekleyen { background: #fff9e6; border-color: #ffe08a; }
+        .card.bekleyen p { color: #b26a00; }
         .gun-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
         .gun-bar input[type="date"] { padding: 8px; font-size: 15px; border: 1px solid #ccc; border-radius: 5px; }
         .gun-baslik { font-size: 15px; color: #666; margin: 4px 0 0; }
@@ -24,6 +26,11 @@
         input[type="password"] { padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 5px; width: 200px; }
         button { padding: 10px 20px; background: #d63384; color: white; border: none; border-radius: 5px; font-size: 15px; cursor: pointer; }
         button:hover { background: #b0236c; }
+        .btn-sm { padding: 6px 11px; font-size: 13px; margin-right: 4px; }
+        .btn-onay { background: #1f8a3b; }
+        .btn-onay:hover { background: #166b2d; }
+        .btn-iptal { background: #dc3545; }
+        .btn-iptal:hover { background: #b02332; }
         .tablo-kap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; margin-top: 12px; }
         th, td { border: 1px solid #ddd; padding: 9px; text-align: left; font-size: 14px; }
@@ -31,6 +38,9 @@
         tr.tikla { cursor: pointer; }
         tr.tikla:hover { background: #fff5f8; }
         tr.secili { background: #e9f8ee; font-weight: bold; }
+        .rozet { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+        .rozet-pending { background: #fff3cd; color: #856404; }
+        .rozet-cancelled { background: #f8d7da; color: #842029; }
         .bos { text-align: center; color: #999; padding: 20px; }
         .hidden { display: none; }
     </style>
@@ -52,8 +62,8 @@
     <!-- PANEL İÇERİĞİ -->
     <div id="admin-content" class="hidden">
 
-        <!-- GENEL TOPLAMLAR (hiçbir zaman sıfırlanmaz) -->
-        <h2>📊 Genel Toplam (Açılıştan Beri)</h2>
+        <!-- GENEL TOPLAMLAR (sadece onaylı siparişler) -->
+        <h2>📊 Genel Toplam (Onaylı Siparişler)</h2>
         <div class="stats-grid">
             <div class="card">
                 <h3>Tekil Ziyaretçi</h3>
@@ -71,10 +81,34 @@
                 <h3>Toplam Net Kâr</h3>
                 <p id="stat-kar" style="color: #28a745;">0 TL</p>
             </div>
+            <div class="card bekleyen">
+                <h3>Bekleyen (WP)</h3>
+                <p id="stat-bekleyen">0</p>
+            </div>
+        </div>
+
+        <!-- BEKLEYEN WP SİPARİŞLERİ -->
+        <h2>⏳ Bekleyen Siparişler (WP Onay Kuyruğu)</h2>
+        <p class="gun-baslik">Müşteri WhatsApp'tan mesajı gönderince <strong>Onayla</strong> de; o an ciroya ve siparişe eklenir.</p>
+        <div class="tablo-kap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kod / No</th>
+                        <th>Saat</th>
+                        <th>Sipariş İçeriği / Müşteri</th>
+                        <th>Adet</th>
+                        <th>Tutar</th>
+                        <th>Net Kâr</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody id="bekleyen-listesi"></tbody>
+            </table>
         </div>
 
         <!-- GÜNLÜK EKRAN -->
-        <h2>📅 Günlük Siparişler</h2>
+        <h2>📅 Günlük Siparişler (Onaylı)</h2>
         <div class="gun-bar">
             <input type="date" id="gun-sec" onchange="gunDegisti(this.value)">
             <button onclick="bugunDon()" style="background:#1f8a3b;">Bugüne Dön</button>
@@ -113,7 +147,7 @@
         </div>
 
         <!-- SON GÜNLER -->
-        <h2>🗓️ Son Günler</h2>
+        <h2>🗓️ Son Günler (Onaylı)</h2>
         <p class="gun-baslik">Bir güne tıklayınca yukarıda o günün siparişleri açılır.</p>
         <div class="tablo-kap">
             <table>
@@ -129,6 +163,24 @@
             </table>
         </div>
 
+        <!-- İPTAL EDİLENLER -->
+        <h2>❌ İptal Edilen Siparişler</h2>
+        <div class="tablo-kap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kod / No</th>
+                        <th>Tarih</th>
+                        <th>Sipariş İçeriği</th>
+                        <th>Tutar</th>
+                        <th>Durum</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody id="iptal-listesi"></tbody>
+            </table>
+        </div>
+
         <br>
         <button onclick="verileriYenile()" style="background: #6c757d;">Verileri Yenile</button>
         <button onclick="verileriSifirla()" style="background: #dc3545; margin-left: 10px;">Verileri Sıfırla</button>
@@ -141,10 +193,17 @@
     const SUPABASE_KEY = 'sb_publishable_8VskS3DfVZse_KgbEfL88A_xCYn65Y-';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Türkiye saatine göre bugünün tarihi (YYYY-MM-DD)
     const trBugun = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });
     const para = n => Number(n || 0).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' TL';
     const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    // Eski kayıtlar status boşsa confirmed sayılır; yeni WP kayıtları 'pending' olmalı
+    const durumAl = s => (s.status || 'confirmed').toLowerCase();
+    const gunAl = s => {
+        if (s.siparis_gunu) return s.siparis_gunu;
+        const ref = s.confirmed_at || s.created_at;
+        return ref ? new Date(ref).toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' }) : trBugun();
+    };
 
     let tumSiparisler = [];
     let seciliGun = trBugun();
@@ -172,7 +231,6 @@
         }
     }
 
-    // Tüm siparişleri çek (Supabase tek seferde 1000 satır verir, o yüzden parça parça alıyoruz)
     async function tumSiparisleriCek() {
         let hepsi = [];
         let bas = 0;
@@ -184,15 +242,32 @@
                 .order('created_at', { ascending: false })
                 .range(bas, bas + adim - 1);
             if (error) throw error;
-            hepsi = hepsi.concat(data);
-            if (data.length < adim) break;
+            hepsi = hepsi.concat(data || []);
+            if (!data || data.length < adim) break;
             bas += adim;
         }
         return hepsi;
     }
 
+    async function durumGuncelle(id, yeniDurum) {
+        const payload = yeniDurum === 'confirmed'
+            ? { status: 'confirmed', confirmed_at: new Date().toISOString(), siparis_gunu: trBugun() }
+            : { status: yeniDurum };
+
+        const { error } = await supabaseClient
+            .from('siparisler')
+            .update(payload)
+            .eq('id', id);
+
+        if (error) {
+            console.error("Durum güncelleme hatası:", error);
+            alert("Durum güncellenemedi!");
+            return;
+        }
+        await verileriYenile();
+    }
+
     async function verileriYenile() {
-        // Tekil ziyaretçi sayısı (sadece visitor_id'si olan kayıtlar)
         const { count: ziyaretciSayisi, error: ziyaretciHata } = await supabaseClient
             .from('ziyaretciler')
             .select('*', { count: 'exact', head: true })
@@ -209,26 +284,57 @@
             return;
         }
 
-        // GENEL TOPLAMLAR
+        const onaylilar = tumSiparisler.filter(s => durumAl(s) === 'confirmed');
+        const bekleyenler = tumSiparisler.filter(s => durumAl(s) === 'pending');
+        const iptaller = tumSiparisler.filter(s => durumAl(s) === 'cancelled');
+
         let toplamCiro = 0, toplamKar = 0;
-        tumSiparisler.forEach(s => {
+        onaylilar.forEach(s => {
             toplamCiro += Number(s.tutar || 0);
             toplamKar += Number(s.kar || 0);
         });
-        document.getElementById('stat-siparis').innerText = tumSiparisler.length;
+
+        document.getElementById('stat-siparis').innerText = onaylilar.length;
         document.getElementById('stat-ciro').innerText = para(toplamCiro);
         document.getElementById('stat-kar').innerText = para(toplamKar);
+        document.getElementById('stat-bekleyen').innerText = bekleyenler.length;
 
-        gunuCiz();
-        gunleriCiz();
+        bekleyenleriCiz(bekleyenler);
+        gunuCiz(onaylilar);
+        gunleriCiz(onaylilar);
+        iptalleriCiz(iptaller);
     }
 
-    // SEÇİLİ GÜNÜN SİPARİŞLERİ
-    function gunuCiz() {
+    function bekleyenleriCiz(bekleyenler) {
+        const tbody = document.getElementById('bekleyen-listesi');
+        if (!bekleyenler.length) {
+            tbody.innerHTML = '<tr><td colspan="7" class="bos">Bekleyen WhatsApp siparişi yok.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = bekleyenler.map(s => {
+            const saat = new Date(s.created_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
+            const kod = s.order_code || s.gunluk_no || '-';
+            return `<tr>
+                <td><b>${esc(kod)}</b> <span class="rozet rozet-pending">Bekliyor</span></td>
+                <td>${saat}</td>
+                <td><b>${esc(s.urun_adi)}</b></td>
+                <td>${esc(s.adet ?? 1)}</td>
+                <td>${para(s.tutar)}</td>
+                <td style="color:#28a745;font-weight:bold;">+${esc(s.kar ?? 0)} TL</td>
+                <td>
+                    <button class="btn-sm btn-onay" onclick="durumGuncelle('${esc(s.id)}', 'confirmed')">Onayla</button>
+                    <button class="btn-sm btn-iptal" onclick="durumGuncelle('${esc(s.id)}', 'cancelled')">İptal Et</button>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    function gunuCiz(onaylilar) {
         document.getElementById('gun-sec').value = seciliGun;
 
-        const gunluk = tumSiparisler
-            .filter(s => s.siparis_gunu === seciliGun)
+        const gunluk = onaylilar
+            .filter(s => gunAl(s) === seciliGun)
             .sort((a, b) => (b.gunluk_no || 0) - (a.gunluk_no || 0));
 
         const tarihYazi = new Date(seciliGun + 'T00:00:00Z')
@@ -240,15 +346,15 @@
         gunluk.forEach(s => {
             ciro += Number(s.tutar || 0);
             kar += Number(s.kar || 0);
-            const saat = new Date(s.created_at).toLocaleTimeString('tr-TR',
-                { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
+            const refTime = s.confirmed_at || s.created_at;
+            const saat = new Date(refTime).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
             html += `<tr>
-                <td><b>#${esc(s.gunluk_no ?? '-')}</b></td>
+                <td><b>#${esc(s.order_code || s.gunluk_no || '-')}</b></td>
                 <td>${saat}</td>
                 <td><b>${esc(s.urun_adi)}</b></td>
-                <td>${esc(s.adet)}</td>
+                <td>${esc(s.adet ?? 1)}</td>
                 <td>${esc(s.tutar)} TL</td>
-                <td style="color: #28a745; font-weight: bold;">+${esc(s.kar)} TL</td>
+                <td style="color: #28a745; font-weight: bold;">+${esc(s.kar || 0)} TL</td>
             </tr>`;
         });
 
@@ -256,14 +362,13 @@
         document.getElementById('gun-ciro').innerText = para(ciro);
         document.getElementById('gun-kar').innerText = para(kar);
         document.getElementById('siparis-listesi').innerHTML =
-            html || '<tr><td colspan="6" class="bos">Bu güne ait sipariş yok.</td></tr>';
+            html || '<tr><td colspan="6" class="bos">Bu güne ait onaylı sipariş yok.</td></tr>';
     }
 
-    // SON GÜNLERİN ÖZETİ
-    function gunleriCiz() {
+    function gunleriCiz(onaylilar) {
         const gruplar = {};
-        tumSiparisler.forEach(s => {
-            const g = s.siparis_gunu;
+        onaylilar.forEach(s => {
+            const g = gunAl(s);
             if (!gruplar[g]) gruplar[g] = { sayi: 0, ciro: 0, kar: 0 };
             gruplar[g].sayi++;
             gruplar[g].ciro += Number(s.tutar || 0);
@@ -283,38 +388,56 @@
             </tr>`;
         });
         document.getElementById('gunler-listesi').innerHTML =
-            html || '<tr><td colspan="4" class="bos">Henüz sipariş yok.</td></tr>';
+            html || '<tr><td colspan="4" class="bos">Henüz onaylı sipariş yok.</td></tr>';
+    }
+
+    function iptalleriCiz(iptaller) {
+        const tbody = document.getElementById('iptal-listesi');
+        if (!iptaller.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="bos">İptal edilen sipariş yok.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = iptaller.slice(0, 30).map(s => {
+            const tarih = new Date(s.created_at).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' });
+            return `<tr>
+                <td><b>${esc(s.order_code || s.gunluk_no || '-')}</b></td>
+                <td>${tarih}</td>
+                <td>${esc(s.urun_adi)}</td>
+                <td>${para(s.tutar)}</td>
+                <td><span class="rozet rozet-cancelled">İptal</span></td>
+                <td><button class="btn-sm btn-onay" onclick="durumGuncelle('${esc(s.id)}', 'confirmed')">Onaya Al</button></td>
+            </tr>`;
+        }).join('');
     }
 
     function gunDegisti(g) {
         seciliGun = g || trBugun();
-        gunuCiz();
-        gunleriCiz();
+        const onaylilar = tumSiparisler.filter(s => durumAl(s) === 'confirmed');
+        gunuCiz(onaylilar);
+        gunleriCiz(onaylilar);
     }
 
     function bugunDon() {
         gunDegisti(trBugun());
     }
 
-    // GECE YARISI OTOMATİK YENİ GÜNE GEÇİŞ + YENİ SİPARİŞLERİ OTOMATİK ÇEKME
     setInterval(() => {
         if (document.getElementById('admin-content').classList.contains('hidden')) return;
         const simdi = trBugun();
         if (simdi !== sonGun) {
-            if (seciliGun === sonGun) seciliGun = simdi; // bugüne bakıyorsa yeni güne geç
+            if (seciliGun === sonGun) seciliGun = simdi;
             sonGun = simdi;
         }
         verileriYenile();
     }, 30000);
 
-    // VERİLERİ SIFIRLAMA FONKSİYONU
     async function verileriSifirla() {
         const onay = prompt("⚠️ TÜM siparişler ve ziyaretçi kayıtları SİLİNİR, 'Toplam Sipariş' de sıfırlanır!\nDevam etmek için büyük harfle SIFIRLA yaz:");
         if (onay !== 'SIFIRLA') return;
 
         try {
-            const r1 = await supabaseClient.from('siparisler').delete().neq('id', 0);
-            const r2 = await supabaseClient.from('ziyaretciler').delete().neq('id', 0);
+            const r1 = await supabaseClient.from('siparisler').delete().not('id', 'is', null);
+            const r2 = await supabaseClient.from('ziyaretciler').delete().not('id', 'is', null);
             if (r1.error || r2.error) throw (r1.error || r2.error);
 
             alert("Tüm veriler başarıyla sıfırlandı!");
