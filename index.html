@@ -13,10 +13,68 @@
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#f6f1ec;color:#2d1b12;padding-bottom:90px}
 body.lock{overflow:hidden}
 button{font-family:inherit;cursor:pointer;border:0}
-.top{background:linear-gradient(135deg,#ff7b00,#ff4d00);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 12px}
+.top{position:relative;overflow:hidden;background:linear-gradient(135deg,#c62828 0%,#ff5a00 55%,#1b5e20 100%);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 12px}
+.top-snow{position:relative;z-index:2}
 .wrap{max-width:600px;margin:auto}
-.logo{font-size:21px;font-weight:900}
-.sub{font-size:12px;opacity:.95;margin:2px 0 10px}
+.logo{font-size:21px;font-weight:900;display:flex;align-items:center;gap:6px}
+.sub{font-size:12px;opacity:.95;margin:2px 0 8px}
+
+/* Yılbaşı Kampanya Küçük Karesi */
+.kamp-row{display:flex;align-items:stretch;gap:8px;margin-bottom:9px}
+.kamp-box{
+  flex:1;
+  min-height:56px;
+  background:rgba(255,255,255,.18);
+  border:1.5px dashed rgba(255,243,196,.85);
+  border-radius:12px;
+  padding:8px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  backdrop-filter:blur(4px);
+}
+.kamp-tag{
+  flex:none;
+  width:42px;
+  height:42px;
+  border-radius:10px;
+  background:#fff8e7;
+  color:#b71c1c;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  font-size:9px;
+  font-weight:900;
+  line-height:1.1;
+  box-shadow:0 2px 6px rgba(0,0,0,.18);
+}
+.kamp-tag span{font-size:16px;line-height:1}
+.kamp-icerik{
+  flex:1;
+  min-width:0;
+  font-size:12px;
+  font-weight:800;
+  line-height:1.3;
+  color:#fff;
+}
+.kamp-icerik small{display:block;font-size:10px;font-weight:600;opacity:.9}
+.snowman-badge{
+  flex:none;
+  width:46px;
+  border-radius:12px;
+  background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.35);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
+  line-height:1;
+}
+.snowman-badge span{font-size:9px;font-weight:800;margin-top:2px;letter-spacing:.2px}
+
 .links{display:flex;gap:7px}
 .links a{flex:1;color:#fff;text-decoration:none;text-align:center;background:rgba(255,255,255,.2);border-radius:10px;padding:8px 4px;font-size:12px;font-weight:700}
 .sticky{position:sticky;top:0;z-index:50;background:#f6f1ec;padding:10px 14px 6px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
@@ -24,7 +82,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 .cats{position:relative;display:flex;gap:8px;overflow-x:auto;padding:9px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .cats::-webkit-scrollbar{display:none}
 .chip{flex:none;padding:8px 15px;border-radius:20px;background:#fff;border:1px solid #e6d9cc;font-weight:800;font-size:13px;color:#6b5143;white-space:nowrap}
-.chip.on{background:#ff5a00;border-color:#ff5a00;color:#fff}
+.chip.on{background:#c62828;border-color:#c62828;color:#fff}
 .list{padding:8px 14px}
 .cath{font-size:18px;font-weight:900;margin:10px 2px 10px;color:#2d1b12}
 .item{display:flex;gap:12px;background:#fff;border-radius:14px;padding:10px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.05);cursor:pointer}
@@ -39,11 +97,12 @@ button{font-family:inherit;cursor:pointer;border:0}
 .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:38px}
 .add{position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:50%;background:#fff;color:#ff5500;font-size:20px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.25);line-height:30px}
 .empty{text-align:center;color:#999;padding:40px 10px;font-size:14px}
-footer{text-align:center;color:#806d62;font-size:12px;padding:20px;line-height:1.6}
+footer{position:relative;text-align:center;color:#806d62;font-size:12px;padding:20px;line-height:1.6}
+.mini-snowmen{display:flex;justify-content:center;gap:10px;font-size:15px;margin-bottom:6px;opacity:.9}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);box-shadow:0 -3px 16px rgba(0,0,0,.14);transform:translateY(110%);transition:transform .25s}
 .bar.show{transform:none}
-.cbtn{width:100%;max-width:600px;margin:auto;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#ff7200,#ff4d00);color:#fff;font-weight:900;font-size:15px}
-.cnt{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:50%;background:#fff;color:#ff5500;font-size:12px;margin-right:8px}
+.cbtn{width:100%;max-width:600px;margin:auto;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#c62828,#ff4d00);color:#fff;font-weight:900;font-size:15px}
+.cnt{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:50%;background:#fff;color:#c62828;font-size:12px;margin-right:8px}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#2d1b12;color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;font-weight:700;z-index:70;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
 .toast.on{opacity:1}
 .bg{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
@@ -107,13 +166,32 @@ footer{text-align:center;color:#806d62;font-size:12px;padding:20px;line-height:1
 .item.out .price{color:#999}
 .tuk{position:absolute;left:0;right:0;bottom:0;background:rgba(45,27,18,.88);color:#fff;font-size:11px;font-weight:800;text-align:center;padding:4px 0}
 .zor{display:inline-block;background:#ff5a00;color:#fff;border-radius:6px;font-size:10px;padding:2px 7px;margin-left:8px;letter-spacing:0;text-transform:none}
+
+/* Kar Efekti Canvas */
+#snow-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
+@media (prefers-reduced-motion:reduce){#snow-canvas{display:none}}
 </style>
 </head>
 <body>
 
-<div class="top"><div class="wrap">
-  <div class="logo">🧇 Şeker Krizi Waffle</div>
+<canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+<div class="top"><div class="wrap top-snow">
+  <div class="logo">🎄 Şeker Krizi Waffle ⛄</div>
   <div class="sub">Tatlı krizinin en lezzetli adresi 🍓🍫</div>
+
+  <!-- Yılbaşı Kampanya Alanı (Küçük Kare) -->
+  <div class="kamp-row">
+    <div class="kamp-box" id="kampanya-kutu">
+      <div class="kamp-tag"><span>🎁</span>YILBAŞI</div>
+      <div class="kamp-icerik" id="kampanya-metin">
+        Kampanya Alanı
+        <small>Yeni yıl fırsatlarını buraya ekleyebilirsin</small>
+      </div>
+    </div>
+    <div class="snowman-badge" title="Mutlu Yıllar">⛄<span>2027</span></div>
+  </div>
+
   <div class="links">
     <a href="https://www.instagram.com/sekerkriziwaffle.bv/" target="_blank">📸 Instagram</a>
     <a href="https://maps.app.goo.gl/DyTMhM9Ahvof9vaa7" target="_blank">📍 Yol Tarifi</a>
@@ -128,7 +206,10 @@ footer{text-align:center;color:#806d62;font-size:12px;padding:20px;line-height:1
 </div></div>
 
 <div class="wrap list" id="list"></div>
-<footer>Şeker Krizi Waffle<br>📍 Zafer Mahallesi, Elmalı 1. Sokak, No: 2/A, Bahçelievler / İstanbul<br>📞 0535 873 17 57</footer>
+<footer>
+  <div class="mini-snowmen">⛄ 🎄 ❄️ ⛄ 🎁</div>
+  Şeker Krizi Waffle<br>📍 Zafer Mahallesi, Elmalı 1. Sokak, No: 2/A, Bahçelievler / İstanbul<br>📞 0535 873 17 57
+</footer>
 
 <div id="toast" class="toast"></div>
 
@@ -140,6 +221,17 @@ footer{text-align:center;color:#806d62;font-size:12px;padding:20px;line-height:1
 <div id="cbg" class="bg" onclick="if(event.target===this)closeC()"><div class="sheet" id="csheet"></div></div>
 
 <script>
+// 🎁 KAMPANYA KUTUSU AYARI (İstediğin zaman burayı güncelle)
+const KAMPANYA_KUTUSU = {
+  baslik: "Kampanya Alanı",
+  detay: "Yeni yıl fırsatlarını buraya ekleyebilirsin"
+};
+(function uygulaKampanya(){
+  const el = document.getElementById("kampanya-metin");
+  if(!el) return;
+  el.innerHTML = esc(KAMPANYA_KUTUSU.baslik) + (KAMPANYA_KUTUSU.detay ? "<small>"+esc(KAMPANYA_KUTUSU.detay)+"</small>" : "");
+})();
+
 const SUPABASE_URL = 'https://mnberjrpcdgprtbmmqcr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_8VskS3DfVZse_KgbEfL88A_xCYn65Y-';
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -152,7 +244,6 @@ async function ziyaretciKaydet() {
                  : 'v' + Date.now() + Math.random().toString(36).slice(2);
             localStorage.setItem('sk_visitor_id', id);
         }
-        // Aynı kimlik zaten varsa hiçbir şey yapmaz, sayaç artmaz
         await supabaseClient
             .from('ziyaretciler')
             .upsert([{ visitor_id: id }], { onConflict: 'visitor_id', ignoreDuplicates: true });
@@ -294,7 +385,6 @@ function img(u,cls,emo){
 function card(w){
   const out=yok(w);
   const action=out?"tukToast()":(w.direkt?"addDirect('"+w.id+"')":"openS('"+w.id+"')");
-  // Kartın kendisi ve + butonu aynı olayı iki kez tetiklemesin.
   const button=out?'<span class="tuk">Tükendi</span>':'<button type="button" class="add" aria-label="Ekle" onclick="event.stopPropagation();'+action+'">+</button>';
   return '<div class="item'+(w.direkt?' mini':'')+(out?' out':'')+'" onclick="'+action+'"><div class="info"><div class="name">'+esc(w.isim)+'</div>'+
     (w.aciklama?'<div class="desc">'+esc(w.aciklama)+'</div>':'')+
@@ -458,11 +548,9 @@ function cDel(i){
   kaydet();upBar();renderC();
 }
 
-// 📦 TÜM SEPETİ TEK BİR SİPARİŞ OLARAK GÖNDERME FONKSİYONU
 async function siparisGonder() {
   if(!sepet.length) return;
   const telKayit = telefon.trim();
-  // Ad soyad artık zorunlu değil
   if(yontem==="adres"){
     if(mah===""){ hata="Lütfen mahalle seçin."; renderC(); return; }
     if(bolgeDisi()){ hata="Bölge dışına adrese teslimat yapılmamaktadır."; renderC(); return; }
@@ -470,10 +558,8 @@ async function siparisGonder() {
   }
 
   let siparisAdres = yontem === "gel" ? "Gel-Al (Dükkandan Teslim)" : `${mahalleler[+mah]?.ad || ''} Mah. - ${adres}`;
-
   const musteriAdi = ad.trim() || "İsimsiz";
 
-  // Sepetteki tüm ürünleri TEK bir metin halinde özetliyoruz
   let urunOzet = sepet.map(s => {
     let oz = `${s.adet}x ${s.isim}`;
     if(s.boy) oz += ` (${s.boy})`;
@@ -487,26 +573,23 @@ async function siparisGonder() {
   const genelToplamTutar = genel();
 
   try {
-    // Supabase'e bütün sepeti tek satır olarak kaydediyoruz
     await supabaseClient
       .from('siparisler')
       .insert([
         {
           urun_adi: `${musteriAdi} (${yontem === "gel" ? "Gel-Al" : mahalleler[+mah]?.ad}): ${urunOzet}`,
-adet: toplamUrunAdeti,
-tutar: genelToplamTutar,
-maliyet: 0,
-kar: genelToplamTutar,
-
-telefon: telKayit,
-durum: "Beklemede"
+          adet: toplamUrunAdeti,
+          tutar: genelToplamTutar,
+          maliyet: 0,
+          kar: genelToplamTutar,
+          telefon: telKayit,
+          durum: "Beklemede"
         }
       ]);
   } catch(e) {
     console.error("Supabase kayıt hatası:", e);
   }
 
-  // WhatsApp Mesajı Oluşturma
   let mesaj = `*🍓 Yeni Sipariş - Şeker Krizi Waffle*\n\n`;
   if(ad.trim()) mesaj += `*Ad Soyad:* ${ad.trim()}\n`;
   if(telKayit) mesaj += `*Telefon:* ${telKayit}\n`;
@@ -554,7 +637,6 @@ function renderC(){
   let h='<div class="sbody pad"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div class="h1">🛒 Sepetim</div><button class="x" style="position:static" onclick="closeC()">×</button></div>'+items+
    '<div class="sec">Teslimat Yöntemi</div><div class="ymrow">'+yb('adres','🛵 Adrese Teslimat')+yb('gel','🛍️ Gel-Al (Dükkândan Teslim)')+'</div>'+
 '<input id="ad" class="inp" placeholder="Adınız Soyadınız (isteğe bağlı)" value="'+esc(ad)+'" oninput="ad=this.value">'+
-
 '<input id="telefon" class="inp" type="tel" inputmode="numeric" placeholder="Telefon Numaranız (isteğe bağlı)" value="'+esc(telefon)+'" oninput="telefon=this.value">';
   if(yontem==="adres"){
     h+='<select id="mah" class="inp" onchange="setM(this.value)"><option value="">Mahalle seçin * (Bahçelievler / İstanbul)</option>'+
@@ -668,6 +750,48 @@ renderC=function(){
   if(!n||document.getElementById("kayitnot"))return;
   if(ad||adres||mah!=="")n.insertAdjacentHTML("beforebegin",'<div id="kayitnot" style="margin-top:8px;font-size:12px;color:#7a655a;line-height:1.5">💾 Bilgileriniz bu cihazda kayıtlı kalır, istediğiniz zaman değiştirebilirsiniz. <a href="#" onclick="bilgiSil();return false" style="color:#d94800;font-weight:700">Kayıtlı bilgileri sil</a></div>');
 };
+
+/* ===== HAFİF KAR EFEKTİ ===== */
+(function karBaslat(){
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv=document.getElementById("snow-canvas");
+  if(!cv) return;
+  const ctx=cv.getContext("2d");
+  let w=0,h=0,taneler=[];
+  function boyut(){
+    w=cv.width=window.innerWidth;
+    h=cv.height=window.innerHeight;
+  }
+  boyut();
+  window.addEventListener("resize",boyut,{passive:true});
+  const sayi=Math.min(45,Math.max(18,Math.floor(w/16)));
+  for(let i=0;i<sayi;i++){
+    taneler.push({
+      x:Math.random()*w,
+      y:Math.random()*h,
+      r:1.4+Math.random()*2.6,
+      vy:0.55+Math.random()*1.1,
+      vx:(Math.random()-0.5)*0.5,
+      a:0.35+Math.random()*0.5
+    });
+  }
+  function ciz(){
+    ctx.clearRect(0,0,w,h);
+    for(const t of taneler){
+      t.y+=t.vy;
+      t.x+=t.vx+Math.sin(t.y*0.015)*0.25;
+      if(t.y>h+8){t.y=-8;t.x=Math.random()*w;}
+      if(t.x>w+8)t.x=-8;
+      if(t.x<-8)t.x=w+8;
+      ctx.beginPath();
+      ctx.arc(t.x,t.y,t.r,0,Math.PI*2);
+      ctx.fillStyle="rgba(255,255,255,"+t.a+")";
+      ctx.fill();
+    }
+    requestAnimationFrame(ciz);
+  }
+  requestAnimationFrame(ciz);
+})();
 
 buildChips();
 draw();
